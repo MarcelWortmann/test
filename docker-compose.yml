@@ -1,0 +1,54 @@
+services:
+
+  postgres:
+    image: postgres:17
+    container_name: test-db-postgres
+    volumes:
+      - test-postgres-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_PASSWORD: "3B7_v-tQr_VDpXf3AA0kv_urNJwv2Xp7"
+      POSTGRES_USER: "test"
+      POSTGRES_DB: "test"
+    ports:
+      - "127.0.0.1:11100:5432"
+    restart: always
+    networks:
+      - test_network
+
+  backend:
+    build:
+      context: .
+      dockerfile: ./test-rest-api/Dockerfile
+    container_name: test-rest-api
+    ports:
+      - "127.0.0.1:11010:80"
+    env_file:
+      - ./test-rest-api/.env
+    volumes:
+      - ./media:/app/media
+    restart: always
+    networks:
+      - test_network
+
+  # Build: docker compose build --build-arg c=development frontend
+  frontend:
+    build:
+      context: .
+      dockerfile: ./test-frontend/Dockerfile
+      args:
+        CONFIGURATION: production
+    container_name: test-frontend
+    ports:
+      - "127.0.0.1:11001:80"
+    restart: always
+    networks:
+      - test_network
+
+
+volumes:
+  test-postgres-data:
+    driver: local
+
+networks:
+  test_network:
+    driver: bridge
